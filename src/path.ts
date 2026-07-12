@@ -28,7 +28,7 @@ type ArcSegment = {
     from?: XY;
     to: XY;
     radius?: number;
-    direction: "clockwise" | "anticlockwise";
+    direction: "clockwise" | "anticlockwise" | "cw" | "acw" | "ccw";
     speed?: number;
     ease?: Easer | keyof typeof easers;
 }
@@ -167,7 +167,7 @@ function createArc(
     [startX, startY]: XY,
     [endX, endY]: XY,
     radius?: number,
-    direction: "clockwise" | "anticlockwise" | "cw" | "ccw" = "clockwise"
+    direction: "clockwise" | "anticlockwise" | "cw" | "acw" | "ccw" = "clockwise"
 ): (t: number) => XY {
     const dx = endX - startX;
     const dy = endY - startY;
@@ -195,7 +195,14 @@ function createArc(
     const perpX = -dy / chordLength;
     const perpY = dx / chordLength;
     
-    const sign = direction === "clockwise" ? 1 : -1;
+    const sign = {
+        clockwise: -1,
+        cw: -1,
+        anticlockwise: 1,
+        ccw: 1,
+        acw: 1,
+    }[direction];
+    
     const centerX = chordMidX + perpX * sign * centreOffset;
     const centerY = chordMidY + perpY * sign * centreOffset;
     
@@ -203,7 +210,8 @@ function createArc(
     const endAngle = Math.atan2(endY - centerY, endX - centerX);
     
     let angleDiff = endAngle - startAngle;
-    if (direction === "clockwise") {
+
+    if (sign > 0) {
         if (angleDiff > 0) angleDiff -= Math.PI * 2;
         if (angleDiff > -Math.PI) angleDiff -= Math.PI * 2;
     } else {
