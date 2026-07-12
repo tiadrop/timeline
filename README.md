@@ -867,13 +867,27 @@ range
   })
   .apply(v => progressBar.style.width = v);
 ```
+##### `gate(controller)`
+
+Creates and returns a `Emitter<T>` (or a subclass matching the parent) that activates downstream subscriptions when the controller (`EmitterLike<boolean>`) emits `true`, and severs them when the controller emits `false`.
+
+This is useful for automatic cleanup, eg
+
+```ts
+range
+    .gate(elementConnected$)
+    .tween("0%", "100%")
+    .apply(v => element.style.width = v);
+
+// The entire chain is GC'd when element is disconnected and unreferenced
+```
 
 
+### `animate(duration, loop?)` function
 
+Creates and returns a [`ProgressionEmitter`](#progressionemitter-class) that will automatically play over `duration` milliseconds.
 
-### `animate(duration)` function
-
-Creates and returns a [`TimelineRange`](#timelinerange-class) that will automatically play over `duration` milliseconds.
+If `loop` is true, the resulting object's progression will play only while it has active subscriptions.
 
 ### `ChainingInterface` interface
 
