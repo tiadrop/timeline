@@ -74,7 +74,7 @@ export class PointEmitter extends Emitter<PointEvent> {
 	 *   );
 	 * ```
 	 * 
-	 * Note, for deterministic consistency, a forward-seek triggers points when it
+	 * Note, a forward-seek triggers points when it
 	 * *passes or reaches* them, while a backward-seek triggers points when it
 	 * *passes or departs from* them.
 	 * @param apply Handler for forward-moving seeks that pass or reach this point

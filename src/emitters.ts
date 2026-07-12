@@ -87,13 +87,13 @@ export class Emitter<T> {
 	 * unreachable, so does the chain.
 	 * 
 	 * This enables **automatic chain cleanup**; in the following example, when `element.domConnected$` becomes
-	 * unreachable (the element is removed and not referenced), the interval will halt and the entire subscription
+	 * unreachable (the element is removed and not referenced), the animation will halt and the entire subscription
 	 * chain can be garbage collected.
 	 * 
 	 * @example
 	 * ```ts
 	 * // Automatic memory management: only subscribe when element is in DOM
-	 * interval(1000)
+	 * animate(1000, true)
 	 *   .gate(element.domConnected$)
 	 *   .apply(v => doSomethingWith(element, v));
 	 * // Subscription automatically freed when element leaves DOM
