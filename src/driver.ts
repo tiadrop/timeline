@@ -1,7 +1,7 @@
 import { createListenable, Emitter } from "./emitters.js";
 
 const default_interval_fps = 60;
-const backup_fps = 0.5; // Very low FPS for background updates
+const backup_fps = 0.33;
 
 export const createIntervalDriver = (targetFps: number = default_interval_fps) => {
     const timeProvider = performance ?? Date;
@@ -26,22 +26,22 @@ const useAnimationFrames = () => {
             let intervalId: ReturnType<typeof setInterval> | null = null;
             let lastTime: number | null = null;
             
-            const update = (currentTime: number) => {
-                const elapsed = currentTime - (lastTime ?? currentTime);
-                lastTime = currentTime;
-                emit(elapsed);
-            };
-            
-            const frame = (time: number) => {
+            const frame = (now: number) => {
                 rafId = requestAnimationFrame(frame);
-                update(time);
+                const elapsed = now - (lastTime ?? now);
+                lastTime = now;
+                emit(elapsed);
             };
 
             rafId = requestAnimationFrame(frame);
 
-			// keep time flowing while off-screen
+			// keep time flowing @ low fps while off-screen
             intervalId = setInterval(() => {
-                update((performance ?? Date).now());
+				const now = (performance ?? Date).now();
+                const elapsed = now - (lastTime ?? now);
+				if (elapsed < 1000 / backup_fps) return;
+                lastTime = now;
+                emit(elapsed);
             }, 1000 / backup_fps);
             
             return () => {
