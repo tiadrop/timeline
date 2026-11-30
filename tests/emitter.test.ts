@@ -1,3 +1,4 @@
+import { expect, test, vitest } from 'vitest'
 import { Timeline } from "../src";
 
 const globalTimeline = new Timeline();
@@ -7,7 +8,7 @@ test("forking", () => {
 	const range = tl.range(0, 1000);
 	let v1 = -1;
 	let v2 = -1;
-	const handler = jest.fn();
+	const handler = vitest.fn();
 	range
 		.fork(
 			range => range.apply(v => v1 = v)
@@ -25,7 +26,7 @@ test("forking", () => {
 
 test("tap functions called once per update", () => {
 	const tl = new Timeline();
-	const tapHandler = jest.fn();
+	const tapHandler = vitest.fn();
 	let count = 0;
 	const tapped = tl.point(10)
 		.tap(tapHandler);
@@ -53,10 +54,10 @@ test("snapping", () => {
 
 test("invalid snap value", () => {
 	const range = new Timeline().range(0, 1);
-	expect(jest.fn(() => {
+	expect(vitest.fn(() => {
 		range.snap(0.5)
 	})).toThrow();
-	expect(jest.fn(() => {
+	expect(vitest.fn(() => {
 		range.snap(-2)
 	})).toThrow();
 });
@@ -123,7 +124,7 @@ test("filtering", () => {
 });
 
 test("unsubscription", () => {
-	const fn = jest.fn();
+	const fn = vitest.fn();
 	const unsub = globalTimeline.point(100).apply(fn);
 	globalTimeline.seek(200);
 	globalTimeline.seek(0);
@@ -135,8 +136,8 @@ test("unsubscription", () => {
 
 
 test("tap unsubscription", () => {
-	const tapFn = jest.fn();
-	const fn = jest.fn();
+	const tapFn = vitest.fn();
+	const fn = vitest.fn();
 	const tapped = globalTimeline.point(100)
 		.tap(tapFn);
 

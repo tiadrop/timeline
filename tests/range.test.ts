@@ -1,4 +1,5 @@
-import { animate, easers, Timeline } from '../src/index';
+import { expect, test, vitest } from 'vitest'
+import { easers, Timeline } from '../src/index';
 import { Angle } from "@xtia/mezr";
 
 const globalTimeline = new Timeline();
@@ -170,7 +171,7 @@ test("array tween", () => {
 		.apply(v => result = v);
 	tl.seek(50);
 	expect(result.join(",")).toBe("25,55");
-	expect(jest.fn(() => {
+	expect(vitest.fn(() => {
 		tl.range(0, 1)
 			.tween(from, [1, 2, 3])
 	})).toThrow();
@@ -201,8 +202,8 @@ test("string merging", () => {
 
 test("forbid 0-range listen", () => {
 	const range = globalTimeline.range(0, 0);
-	expect(jest.fn(() => {
-		range.listen(jest.fn())
+	expect(vitest.fn(() => {
+		range.listen(vitest.fn())
 	})).toThrow();
 });
 

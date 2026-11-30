@@ -1,3 +1,4 @@
+import { expect, test, vitest, afterEach } from 'vitest'
 import { Timeline } from "../src";
 
 const globalTimeline = new Timeline();
@@ -146,8 +147,8 @@ test("seek to point", () => {
 test("custom filter", () => {
 	const tl = new Timeline();
 	const point = tl.point(100);
-	const rawFn = jest.fn();
-	const filterFn = jest.fn();
+	const rawFn = vitest.fn();
+	const filterFn = vitest.fn();
 
 	point.apply(rawFn);
 	point.filter(ev => ev.direction > 0).apply(filterFn);
@@ -166,7 +167,7 @@ test("custom filter", () => {
 test("point dedupe", () => {
 	const tl = new Timeline(false, "wrap");
 	tl.point(100);
-	const fn = jest.fn();
+	const fn = vitest.fn();
 	tl.point(50)
 		.dedupe()
 		.apply(fn);
@@ -183,7 +184,7 @@ test("point dedupe", () => {
 
 test("disallow listen during event", () => {
 	const tl = new Timeline();
-	tl.point(1).apply(() => tl.point(2).apply(jest.fn()));
+	tl.point(1).apply(() => tl.point(2).apply(vitest.fn()));
 	expect(() => {
 		tl.seek(5)
 	}).toThrow();

@@ -1,5 +1,6 @@
+import { expect, test, vitest } from 'vitest'
 import { Period } from "@xtia/mezr";
-import { animate, Timeline } from "../src";
+import { Timeline } from "../src";
 
 test("looping", async () => {
 	const tl = new Timeline(true, "restart");
@@ -13,7 +14,7 @@ test("looping", async () => {
 
 test("legacy api", () => {
 	const tl = new Timeline();
-	const fn = jest.fn();
+	const fn = vitest.fn();
 	let tweenValue = 0;
 	tl.at(10, fn)
 		.thenWait(5)
@@ -40,8 +41,8 @@ test("overall progression", () => {
 
 test("immediately complete interrupted seeks", async () => {
 	const tl = new Timeline();
-	const seekFn = jest.fn();
-	const pointFn = jest.fn();
+	const seekFn = vitest.fn();
+	const pointFn = vitest.fn();
 	tl.point(100).apply(pointFn);
 	tl.seek(100, 500).then(seekFn);
 	expect(tl.currentTime).toBe(0);
@@ -110,7 +111,7 @@ test("disallow seek within handlers", () => {
 	tl.point(5).apply(() => {
 		tl.seek(10);
 	});
-	expect(jest.fn(() => tl.seek(6))).toThrow();
+	expect(vitest.fn(() => tl.seek(6))).toThrow();
 });
 
 test("instantiate with options object", async () => {

@@ -7,7 +7,6 @@
     "strict": true,
     "outDir": "./lib",
     "rootDir": "./src",
-    "types": ["jest"]
   },
   "files": ["./src/index.ts"]
 }
