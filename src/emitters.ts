@@ -235,9 +235,11 @@ export class ProgressionEmitter extends Emitter<number> {
 	
 		return new ProgressionEmitter(listen);
 	}
+
 	protected wrapListener(listen: ListenFunc<number>): ProgressionEmitter {
 		return new ProgressionEmitter(listen);
 	}
+
 	/**
 	 * Creates a chainable emitter that sequentially interpolates two or more given values by progression emitted by its parent
 	 * 
@@ -305,11 +307,13 @@ export class ProgressionEmitter extends Emitter<number> {
 			emit(sequence(progress));
 		}));
 	}
+
 	gate(condition: EmitterLike<boolean>) {
 		return new ProgressionEmitter(
 			createGateHandler(this.apply, condition)
 		);
 	}
+
 	/**
 	 * Creates a chainable emitter that takes a value from an array according to progression
 	 * 
@@ -339,6 +343,7 @@ export class ProgressionEmitter extends Emitter<number> {
 		);
 		return new Emitter<T>(listen);
 	}
+
 	/**
 	 * Creates a chainable progress emitter that quantises progress, as emitted by its parent, to the nearest of `steps` discrete values.
 	 *
@@ -358,6 +363,7 @@ export class ProgressionEmitter extends Emitter<number> {
 			})
 		);
 	}
+
 	/**
 	 * Creates a chainable progress emitter that emits `1` when the incoming progress value is greater‑than‑or‑equal to the supplied `threshold`, otherwise emits `0`
 	 *
@@ -370,6 +376,7 @@ export class ProgressionEmitter extends Emitter<number> {
 		);
 		return new ProgressionEmitter(listen);
 	}
+
 	/**
 	 * Creates a chainable progress emitter that clamps incoming values
 	 * @param min default 0
@@ -383,6 +390,7 @@ export class ProgressionEmitter extends Emitter<number> {
 			)
 		);
 	}
+
 	/**
 	 * Creates a chainable progress emitter that maps incoming values to a repeating linear scale
 	 * 
@@ -411,6 +419,7 @@ export class ProgressionEmitter extends Emitter<number> {
 		);
 		return new ProgressionEmitter(listen);
 	}
+
 	/**
 	 * Creates a chainable progress emitter that selectively forwards emissions along the chain
 	 * @param check Function that takes an emitted value and returns true if the emission should be forwarded along the chain
@@ -424,7 +433,9 @@ export class ProgressionEmitter extends Emitter<number> {
 		);
 		return new ProgressionEmitter(listen);
 	}
+
 	private _dedupe?: ProgressionEmitter;
+
 	/**
 	 * Creates a chainable progress emitter that discards emitted values that are the same as the last value emitted by the new emitter
 	 * @returns Listenable: emits non-repeating values
@@ -444,6 +455,7 @@ export class ProgressionEmitter extends Emitter<number> {
 		}
 		return this._dedupe;
 	}
+
 	tap(cb: Handler<number>) {
 		const listen = this.transform(
 			(value, emit) => {
@@ -453,12 +465,14 @@ export class ProgressionEmitter extends Emitter<number> {
 		)
 		return new ProgressionEmitter(listen);
 	}
+	
 	path(segments: Path): Emitter<XY> {
 		const pathEvaluator = createPath(segments);
 		return new Emitter(this.transform(
 			(v, emit) => emit(pathEvaluator(v))
 		));
 	}
+
 	/**
 	 * Creates a chainable progress emitter that offsets its parent's values by the given delta, wrapping at 1
 	 * 
@@ -480,6 +494,32 @@ export class ProgressionEmitter extends Emitter<number> {
 		return new ProgressionEmitter(
 			handler => this.apply(value => handler((value + delta) % 1))
 		);
+	}
+
+	/**
+	 * Creates a chainable progress emitter that emits progression 0->1 as the parent progresses within a sub-range.
+	 * 
+	 * Unlike `TimelineRange` as produced by `timeline.range()`, a sub-range will emit 0 or 1 whenever its parent emits a progression value
+	 * outside of the defined sub-range.
+	 * @example
+	 * ```ts
+	 * // delayed fade-in
+	 * jelElement.style.opacity = animate(2000)
+	 * 	.subRange(.5)
+	 * 	.tween(0, 1);
+	 * ```
+	 * @param start A point of parent's progression (0->1) at which the sub-range starts
+	 * @param duration Length (0->1) of the sub-range (defaults to end of parent)
+	 * @returns Listenable: emits progression over a sub-range of the parent
+	 */
+	subRange(start: number, duration: number = 1 - start) {
+		if (duration <= 0) return this.ease(t => t >= start ? 1 : 0).dedupe();
+		const end = start + duration;
+		return this.ease(t => {
+			if (t < start) return 0;
+			if (t >= end) return 1;
+			return (t - start) / duration;
+		}).dedupe();
 	}
 }
 
