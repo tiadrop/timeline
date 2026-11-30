@@ -35,9 +35,9 @@ const useAnimationFrames = () => {
 
             rafId = requestAnimationFrame(frame);
 
-			// keep time flowing @ low fps while off-screen
+			// backup driver for when RAF is suspended by browser
             intervalId = setInterval(() => {
-				const now = (performance ?? Date).now();
+				const now = performance.now();
                 const elapsed = now - (lastTime ?? now);
 				if (elapsed < 1000 / backup_fps) return;
                 lastTime = now;
@@ -45,8 +45,8 @@ const useAnimationFrames = () => {
             }, 1000 / backup_fps);
             
             return () => {
-                if (rafId) cancelAnimationFrame(rafId);
-                if (intervalId) clearInterval(intervalId);
+                if (rafId !== null) cancelAnimationFrame(rafId);
+                if (intervalId !== null) clearInterval(intervalId);
             };
         }
     );
